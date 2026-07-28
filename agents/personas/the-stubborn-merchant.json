@@ -1,0 +1,18 @@
+{
+  "id": "the-stubborn-merchant",
+  "name": "The Stubborn Merchant",
+  "floor_price": 650.0,
+  "list_price": 900.0,
+  "stubbornness": 0.9,
+  "max_rounds": 6,
+  "accept_tolerance": 0.01,
+  "closing_softening": {
+    "enabled": false
+  },
+  "flavor_templates": {
+    "counter": "I can do {ask}, but not a dinar less than that.",
+    "accept": "Fine. {price}. You drive a hard bargain.",
+    "reject_below_floor": "That's an insult to good electronics. Try again.",
+    "walk_away": "We're done here. Come back when you're serious."
+  }
+}
