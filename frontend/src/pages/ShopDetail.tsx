@@ -3,6 +3,7 @@ import { Link, useParams } from "react-router-dom";
 import shopsData from "../data/shops.json";
 import type { Listing, Shop } from "../data/types";
 import { ListingCard } from "../components/ListingCard";
+import { NegotiationChat } from "../components/NegotiationChat";
 import { ACCENT_CLASSES } from "../lib/accent";
 
 const shops = shopsData.shops as Shop[];
@@ -58,23 +59,14 @@ export function ShopDetail() {
           onClick={() => setActiveListing(null)}
         >
           <div
-            className="w-full max-w-md rounded-t-2xl bg-white p-6 shadow-xl sm:rounded-2xl dark:bg-souq-sand-900"
+            className="flex h-full w-full flex-col bg-white shadow-xl dark:bg-souq-sand-900 sm:h-[85vh] sm:max-h-[640px] sm:max-w-md sm:rounded-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <h2 className="font-display text-xl font-semibold">
-              Negotiating for {activeListing.title}
-            </h2>
-            <p className="mt-2 text-sm text-souq-sand-900/70 dark:text-souq-sand-100/70">
-              The negotiation chat isn't wired up yet in this build — it lands in
-              the next feature branch.
-            </p>
-            <button
-              type="button"
-              onClick={() => setActiveListing(null)}
-              className={`mt-6 w-full rounded-full px-4 py-2 text-sm font-semibold text-white ${accent.bg}`}
-            >
-              Close
-            </button>
+            <NegotiationChat
+              shop={shop}
+              listing={activeListing}
+              onClose={() => setActiveListing(null)}
+            />
           </div>
         </div>
       )}
