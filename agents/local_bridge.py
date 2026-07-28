@@ -16,7 +16,7 @@ from pydantic import BaseModel
 
 from bureau_runner import load_personas
 from negotiation_core import effective_ask
-from shop_agent import IncomingMessage, ShopAgent
+from shop_agent import IncomingMessage, ShopAgent, round_price
 
 app = FastAPI(title="Haggle Souq Local Negotiation Bridge")
 
@@ -85,7 +85,7 @@ def send_offer(shop_id: str, session_id: str, body: OfferRequest) -> AgentRespon
         # asking the buyer to name a number, holding the current-round ask steady.
         outcome = "COUNTERED"
         session = shop_agent.sessions[session_id]
-        current_ask = effective_ask(shop_agent.persona, session.round, shop_agent.now_fn())
+        current_ask = round_price(effective_ask(shop_agent.persona, session.round, shop_agent.now_fn()))
 
     return AgentResponsePayload(
         outcome=outcome,

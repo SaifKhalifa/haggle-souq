@@ -4,7 +4,7 @@ import pytest
 
 from bureau_runner import load_personas
 from offer_extraction import RegexOfferExtractor
-from shop_agent import IncomingMessage, ShopAgent
+from shop_agent import IncomingMessage, ShopAgent, format_price
 
 # Fixed clock outside every persona's closing-softening window, so behavior
 # (including the-closing-time-softy's) is deterministic regardless of wall-clock time.
@@ -67,6 +67,25 @@ def test_shop_counters_reasonable_midpoint_offer(persona):
     assert reply.outcome == "COUNTERED"
     assert reply.current_ask is not None
     assert persona.floor_price <= reply.current_ask < persona.list_price
+
+
+def test_countered_price_is_rounded_for_display(persona):
+    # Regression: the concession curve produces long floats (e.g.
+    # 212.55815385667682) — both the numeric field and the interpolated
+    # flavor text must show a display-rounded, "220" not "220.0"-style price,
+    # not raw float noise.
+    agent = _agent(persona)
+    midpoint = (persona.floor_price + persona.list_price) / 2
+    reply = _send(agent, "s1", str(midpoint))
+    assert reply.current_ask == round(reply.current_ask, 2)
+    assert format_price(reply.current_ask) in reply.agent_message
+
+
+def test_accepted_whole_number_price_has_no_trailing_zero(persona):
+    agent = _agent(persona)
+    reply = _send(agent, "s1", str(persona.list_price))
+    assert reply.outcome == "ACCEPTED"
+    assert ".0" not in reply.agent_message
 
 
 def test_persistent_lowball_eventually_walks_away(persona):

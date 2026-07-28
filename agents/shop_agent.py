@@ -26,12 +26,31 @@ class OutgoingMessage(Model):
     round: int
 
 
+def round_price(value: float | None) -> float | None:
+    """Rounds a price to the nearest cent for display.
+
+    The concession curve produces long floats (e.g. 212.55815385667682);
+    negotiation_core keeps full precision internally since each round's ask is
+    computed independently from persona params, not from a prior displayed
+    value, so rounding here only affects presentation, never the math.
+    """
+    return value if value is None else round(value, 2)
+
+
+def format_price(value: float) -> str:
+    """Formats a display price without a spurious trailing '.0' (e.g. 220.0 -> '220',
+    212.56 -> '212.56'). `g` trims trailing zeros; 6 significant digits comfortably
+    covers this marketplace's price range."""
+    return f"{value:g}"
+
+
 def render_message(persona: PersonaConfig, message_key: str, ask: float | None) -> str:
     template = persona.flavor_templates.get(message_key, "")
     if ask is None:
         return template
     try:
-        return template.format(ask=ask, price=ask)
+        formatted = format_price(ask)
+        return template.format(ask=formatted, price=formatted)
     except (KeyError, IndexError, ValueError):
         return template
 
@@ -90,10 +109,11 @@ class ShopAgent:
             )
 
         decision = decide(session, offer, self.persona, now=self.now_fn())
-        agent_message = render_message(self.persona, decision.message_key, decision.agent_ask)
+        rounded_ask = round_price(decision.agent_ask)
+        agent_message = render_message(self.persona, decision.message_key, rounded_ask)
         return OutgoingMessage(
             outcome=decision.outcome.value,
             agent_message=agent_message,
-            current_ask=decision.agent_ask,
+            current_ask=rounded_ask,
             round=decision.round,
         )
