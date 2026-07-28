@@ -38,8 +38,13 @@ class StartSessionResponse(BaseModel):
     greeting: str
 
 
+class StartSessionRequest(BaseModel):
+    buyerId: Optional[str] = None
+
+
 class OfferRequest(BaseModel):
     text: str
+    buyerId: Optional[str] = None
 
 
 class AgentResponsePayload(BaseModel):
@@ -57,7 +62,7 @@ def _get_shop_agent(shop_id: str) -> ShopAgent:
 
 
 @app.post("/shops/{shop_id}/sessions", response_model=StartSessionResponse)
-def start_session(shop_id: str) -> StartSessionResponse:
+def start_session(shop_id: str, body: StartSessionRequest = StartSessionRequest()) -> StartSessionResponse:
     shop_agent = _get_shop_agent(shop_id)
     persona = shop_agent.persona
     return StartSessionResponse(
@@ -74,7 +79,7 @@ def start_session(shop_id: str) -> StartSessionResponse:
 def send_offer(shop_id: str, session_id: str, body: OfferRequest) -> AgentResponsePayload:
     shop_agent = _get_shop_agent(shop_id)
     reply = shop_agent.handle_incoming(
-        IncomingMessage(text=body.text, sender_id="web-buyer", session_id=session_id)
+        IncomingMessage(text=body.text, sender_id=body.buyerId or "web-buyer", session_id=session_id)
     )
 
     outcome = reply.outcome

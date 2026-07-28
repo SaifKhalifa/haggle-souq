@@ -22,6 +22,11 @@ async function fetchJson<T>(url: string, action: string, init?: RequestInit): Pr
  */
 export class LocalBridgeTransport implements NegotiationTransport {
   private shopId: string | null = null;
+  private readonly buyerId?: string;
+
+  constructor(buyerId?: string) {
+    this.buyerId = buyerId;
+  }
 
   /** Lets a resumed session (rehydrated from localStorage) skip re-calling startSession. */
   setShopId(shopId: string): void {
@@ -32,6 +37,8 @@ export class LocalBridgeTransport implements NegotiationTransport {
     this.shopId = shopId;
     return fetchJson<StartSessionResult>(`${BASE_URL}/shops/${shopId}/sessions`, "start the negotiation", {
       method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ buyerId: this.buyerId }),
     });
   }
 
@@ -45,7 +52,7 @@ export class LocalBridgeTransport implements NegotiationTransport {
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text: message }),
+        body: JSON.stringify({ text: message, buyerId: this.buyerId }),
       },
     );
   }
