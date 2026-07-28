@@ -52,11 +52,23 @@ All frontend env vars are optional and fall back to sensible local defaults; set
 
 Right now `frontend/src/components/NegotiationChat.tsx` always uses `LocalBridgeTransport` — that's what makes the deployed demo work without requiring end users' browsers to reach a live Agentverse deployment before one exists. Once agents are live (per `docs/agentverse-setup.md`), swap that one construction for `AgentverseTransport` and redeploy. Both implement the identical `NegotiationTransport` interface (`frontend/src/lib/negotiation/transport.ts`), so no other frontend code changes.
 
-Note that in production there is no server-side proxy for either transport — Firebase Hosting is static (Spark plan, no Cloud Functions) — so the browser calls the negotiation backend directly. For a deployed local-bridge demo, that means the bridge process needs to be reachable from wherever the Hosting URL is visited (e.g. deployed alongside on a small host with CORS opened to the Hosting origin), not just `localhost`.
+Note that in production there is no server-side proxy for either transport — Firebase Hosting is static (Spark plan, no Cloud Functions) — so the browser calls the negotiation backend directly.
+
+**Important limitation, verified while deploying this project:** the deployed Hosting URL is served over HTTPS, and Chrome (and other modern browsers) block an HTTPS page from calling a plain `http://localhost` endpoint at all — the request never even leaves the browser, regardless of CORS configuration. That means **the public `https://haggle-souq.web.app` URL cannot negotiate against a bridge running on your own machine**, even with `agents/local_bridge.py` running locally. This isn't a CORS misconfiguration to fix; it's a browser security policy (mixed content / Private Network Access).
+
+What actually works today, and what doesn't:
+
+| Scenario | Browsing (landing/shops) | Negotiating |
+|---|---|---|
+| Local dev (`npm run dev` + local bridge, both on your machine) | ✅ | ✅ |
+| Public Hosting URL, visited from your own machine, with the local bridge running | ✅ | ❌ (blocked by the browser, not by the app) |
+| Public Hosting URL, once Agentverse is deployed and `AgentverseTransport` is wired in (both over HTTPS) | ✅ | ✅ |
+
+So the local-bridge transport is genuinely a **local development tool**, not a way to make the public deployment negotiable — reaching the full Definition of Done on the public URL requires either completing Agentverse setup (`docs/agentverse-setup.md`) and cutting over per the section above, or deploying the Python bridge itself somewhere reachable over HTTPS (a small VM/container host of your choice — out of this repo's scope, since it requires an account this project doesn't have).
 
 ## Verifying a deployment
 
 1. `firebase deploy --only hosting` completes and prints a hosting URL.
-2. Visit the URL: landing page loads, `/shops` shows all four shops, a shop detail page shows its listing(s).
-3. Open a negotiation chat, make an offer, and confirm you get a reply (this requires whichever negotiation backend is configured — local bridge or Agentverse — to actually be reachable from the deployed frontend, not just from your machine).
-4. Confirm at least one persona can be negotiated to a confirmed deal, and at least one can be walked away from with a sustained lowball offer (Definition of Done).
+2. Visit the URL: landing page loads, `/shops` shows all four shops, a shop detail page shows its listing(s) — this works today, no further setup needed.
+3. For the negotiation flow specifically: verify it locally (`npm run dev` + local bridge, both on your machine, per "Local development" above) until Agentverse is live — the public URL alone won't negotiate until the cutover above is done, for the HTTPS/localhost reason explained there.
+4. Confirm at least one persona can be negotiated to a confirmed deal, and at least one can be walked away from with a sustained lowball offer (Definition of Done) — using local dev today, or the public URL once Agentverse is wired in.
