@@ -1,0 +1,68 @@
+{
+  "shops": [
+    {
+      "id": "the-stubborn-merchant",
+      "name": "Abu Faisal's Electronics",
+      "tagline": "Prices are prices. Convince me otherwise.",
+      "personaId": "the-stubborn-merchant",
+      "accent": "rust",
+      "personalityBlurb": "Abu Faisal has been fixing and reselling electronics for thirty years, and he knows exactly what they're worth. He'll hear you out — but don't expect him to move much.",
+      "listings": [
+        {
+          "id": "the-stubborn-merchant",
+          "title": "Refurbished ThunderBook Pro 14\"",
+          "description": "A dependable 14-inch workhorse laptop, gently used and fully tested. New battery, clean install.",
+          "listPrice": 900
+        }
+      ]
+    },
+    {
+      "id": "the-generous-trader",
+      "name": "Auntie Layla's Textiles",
+      "tagline": "Everyone leaves happy, habibi.",
+      "personaId": "the-generous-trader",
+      "accent": "gold",
+      "personalityBlurb": "Auntie Layla would rather make a friend than squeeze a dinar. Come in with a fair offer and she'll likely beat it herself.",
+      "listings": [
+        {
+          "id": "the-generous-trader",
+          "title": "Handwoven Kilim Rug (6x9)",
+          "description": "A vibrant, hand-loomed wool kilim in warm reds and ochre, made by a family workshop.",
+          "listPrice": 220
+        }
+      ]
+    },
+    {
+      "id": "the-closing-time-softy",
+      "name": "The Midnight Bazaar",
+      "tagline": "Best deals as the lanterns dim.",
+      "personaId": "the-closing-time-softy",
+      "accent": "plum",
+      "personalityBlurb": "This stall holds its price during the day — but as closing time nears, the owner would rather sell than pack up for the night.",
+      "listings": [
+        {
+          "id": "the-closing-time-softy",
+          "title": "Brass Filigree Lantern",
+          "description": "An intricately cut brass lantern that casts warm, lace-like shadows. A bazaar favorite.",
+          "listPrice": 90
+        }
+      ]
+    },
+    {
+      "id": "the-fair-broker",
+      "name": "Karim's Fair Trade Goods",
+      "tagline": "A fair price, every time.",
+      "personaId": "the-fair-broker",
+      "accent": "teal",
+      "personalityBlurb": "Karim doesn't play games — he'll meet you in the middle, quickly, and won't drag the haggling out longer than it needs to be.",
+      "listings": [
+        {
+          "id": "the-fair-broker",
+          "title": "Handcrafted Oud (Stringed Instrument)",
+          "description": "An eleven-string oud, hand-built and finished with mother-of-pearl inlay.",
+          "listPrice": 420
+        }
+      ]
+    }
+  ]
+}
