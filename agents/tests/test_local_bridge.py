@@ -80,3 +80,15 @@ def test_unparseable_offer_is_surfaced_as_countered_clarify(persona):
 def test_unknown_shop_returns_404():
     response = client.post("/shops/does-not-exist/sessions")
     assert response.status_code == 404
+
+
+def test_buyer_id_is_threaded_through_to_the_session(persona):
+    started = _start(persona.id)
+    session_id = started["sessionId"]
+    response = client.post(
+        f"/shops/{persona.id}/sessions/{session_id}/offers",
+        json={"text": "150", "buyerId": "test-buyer-42"},
+    )
+    assert response.status_code == 200
+    shop_agent = local_bridge.shop_agents[persona.id]
+    assert shop_agent.sessions[session_id].buyer_id == "test-buyer-42"

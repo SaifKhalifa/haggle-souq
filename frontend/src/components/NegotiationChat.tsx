@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { Listing, Shop } from "../data/types";
 import { ACCENT_CLASSES } from "../lib/accent";
+import { getBuyerId } from "../lib/buyerId";
 import { LocalBridgeTransport } from "../lib/negotiation/localBridgeTransport";
 import type { NegotiationOutcome } from "../lib/negotiation/transport";
 
@@ -73,6 +74,10 @@ export function NegotiationChat({ shop, listing, onClose }: NegotiationChatProps
     let cancelled = false;
 
     async function init() {
+      const buyerId = await getBuyerId();
+      if (cancelled) return;
+      transportRef.current = new LocalBridgeTransport(buyerId);
+
       const saved = loadStoredState(shop.id, listing.id);
       if (saved) {
         transportRef.current.setShopId(shop.id);
