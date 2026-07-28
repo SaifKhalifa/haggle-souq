@@ -17,6 +17,12 @@ E-commerce today is fixed-price and impersonal. Real markets run on negotiation,
 
 Each shop is backed by an independent [Fetch.ai uAgent](https://fetch.ai/) that owns the actual negotiation logic (floor price, counter-offer strategy, accept/reject rules), hosted on Agentverse and reachable through ASI:One's Agent Chat Protocol for the natural-language layer.
 
+## Screenshots
+
+| Landing | Negotiating |
+|---|---|
+| ![Landing page](docs/screenshots/landing.jpg) | ![Negotiating with a shop](docs/screenshots/negotiation.jpg) |
+
 ## Tech stack
 
 - **Frontend:** React + TypeScript (Vite), Tailwind CSS with a custom design system
@@ -35,7 +41,22 @@ docs/         Setup and architecture guides
 
 ## Getting started
 
-See [`docs/architecture.md`](docs/architecture.md) for a system overview, [`docs/firebase-setup.md`](docs/firebase-setup.md) for Firebase configuration, [`docs/agentverse-setup.md`](docs/agentverse-setup.md) for deploying the negotiation agents, and [`docs/deployment.md`](docs/deployment.md) for shipping the app.
+```bash
+# Negotiation backend (local, no Agentverse account needed)
+cd agents
+python -m venv .venv && .venv/Scripts/activate  # or source .venv/bin/activate
+pip install -r requirements.txt
+uvicorn local_bridge:app --reload --port 8000
+
+# Frontend, in a second terminal
+cd frontend
+npm install
+npm run dev
+```
+
+Visit the printed Vite URL, browse to a shop, and make an offer — this runs entirely locally against the real negotiation engine, no Firebase or Fetch.ai account required.
+
+See [`docs/architecture.md`](docs/architecture.md) for a system overview, [`docs/firebase-setup.md`](docs/firebase-setup.md) for Firebase configuration, [`docs/agentverse-setup.md`](docs/agentverse-setup.md) for deploying the negotiation agents to Agentverse/ASI:One, and [`docs/deployment.md`](docs/deployment.md) for shipping the app.
 
 ## Scope
 

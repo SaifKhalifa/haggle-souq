@@ -70,12 +70,15 @@ class ShopAgent:
         extractor: OfferExtractor | None = None,
         seed: str | None = None,
         now_fn: Callable[[], datetime] | None = None,
+        **agent_kwargs,
     ) -> None:
         self.persona = persona
         self.extractor = extractor or RegexOfferExtractor()
         self.now_fn = now_fn or datetime.now
         self.sessions: dict[str, NegotiationSession] = {}
-        self.agent = Agent(name=persona.id, seed=seed or f"{persona.id}-seed")
+        # agent_kwargs lets an Agentverse-specific entrypoint pass e.g. mailbox=True
+        # without changing local/dev construction (agents/agentverse_runner.py).
+        self.agent = Agent(name=persona.id, seed=seed or f"{persona.id}-seed", **agent_kwargs)
         self._register_handlers()
 
     def _register_handlers(self) -> None:
