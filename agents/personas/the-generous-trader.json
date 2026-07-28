@@ -1,0 +1,18 @@
+{
+  "id": "the-generous-trader",
+  "name": "The Generous Trader",
+  "floor_price": 120.0,
+  "list_price": 220.0,
+  "stubbornness": 0.15,
+  "max_rounds": 6,
+  "accept_tolerance": 0.05,
+  "closing_softening": {
+    "enabled": false
+  },
+  "flavor_templates": {
+    "counter": "For you, my friend, {ask}!",
+    "accept": "Deal! {price}, and may it bring you joy.",
+    "reject_below_floor": "Ah, even I have limits, habibi. A little more?",
+    "walk_away": "I wish I could, but I'd be losing money at that price."
+  }
+}

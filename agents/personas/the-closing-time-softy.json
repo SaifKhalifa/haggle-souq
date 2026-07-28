@@ -1,0 +1,21 @@
+{
+  "id": "the-closing-time-softy",
+  "name": "The Closing-Time Softy",
+  "floor_price": 40.0,
+  "list_price": 90.0,
+  "stubbornness": 0.5,
+  "max_rounds": 5,
+  "accept_tolerance": 0.03,
+  "closing_softening": {
+    "enabled": true,
+    "closing_hour": 22,
+    "softening_start_hours_before": 3.0,
+    "softening_strength": 0.7
+  },
+  "flavor_templates": {
+    "counter": "How about {ask}?",
+    "accept": "Sold, {price}! Perfect timing.",
+    "reject_below_floor": "Not quite there yet, friend.",
+    "walk_away": "Maybe next time, friend."
+  }
+}

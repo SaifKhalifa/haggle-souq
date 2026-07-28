@@ -1,0 +1,99 @@
+from __future__ import annotations
+
+from datetime import datetime
+from typing import Callable
+
+from uagents import Agent, Context, Model
+
+from negotiation_core import NegotiationSession, PersonaConfig, decide
+from offer_extraction import OfferExtractor, RegexOfferExtractor
+
+
+class IncomingMessage(Model):
+    """Transport-agnostic buyer message (Spec 004). Whatever delivers this —
+    local dev bridge today, Agent Chat Protocol later — the handler below
+    never changes."""
+
+    text: str
+    sender_id: str
+    session_id: str
+
+
+class OutgoingMessage(Model):
+    outcome: str
+    agent_message: str
+    current_ask: float | None
+    round: int
+
+
+def render_message(persona: PersonaConfig, message_key: str, ask: float | None) -> str:
+    template = persona.flavor_templates.get(message_key, "")
+    if ask is None:
+        return template
+    try:
+        return template.format(ask=ask, price=ask)
+    except (KeyError, IndexError, ValueError):
+        return template
+
+
+class ShopAgent:
+    """Wraps a uagents.Agent around the shared negotiation core.
+
+    The only Fetch.ai-specific code is Agent construction and the on_message
+    registration; the decision itself always flows through
+    negotiation_core.decide() (Spec 001), identically to how it will once
+    Agent Chat Protocol replaces `extractor` with an ASI:One-backed one (Spec 004).
+    """
+
+    def __init__(
+        self,
+        persona: PersonaConfig,
+        extractor: OfferExtractor | None = None,
+        seed: str | None = None,
+        now_fn: Callable[[], datetime] | None = None,
+    ) -> None:
+        self.persona = persona
+        self.extractor = extractor or RegexOfferExtractor()
+        self.now_fn = now_fn or datetime.now
+        self.sessions: dict[str, NegotiationSession] = {}
+        self.agent = Agent(name=persona.id, seed=seed or f"{persona.id}-seed")
+        self._register_handlers()
+
+    def _register_handlers(self) -> None:
+        @self.agent.on_message(model=IncomingMessage, replies=OutgoingMessage)
+        async def handle_message(ctx: Context, sender: str, msg: IncomingMessage) -> None:
+            reply = self.handle_incoming(msg)
+            await ctx.send(sender, reply)
+
+    def _get_or_create_session(self, session_id: str, sender_id: str) -> NegotiationSession:
+        session = self.sessions.get(session_id)
+        if session is None:
+            session = NegotiationSession(
+                session_id=session_id,
+                shop_id=self.persona.id,
+                listing_id=self.persona.id,
+                buyer_id=sender_id,
+            )
+            self.sessions[session_id] = session
+        return session
+
+    def handle_incoming(self, msg: IncomingMessage) -> OutgoingMessage:
+        session = self._get_or_create_session(msg.session_id, msg.sender_id)
+
+        offer = self.extractor.extract(msg.text)
+        if offer is None:
+            return OutgoingMessage(
+                outcome="CLARIFY",
+                agent_message="What price did you have in mind? Name a number and let's talk.",
+                current_ask=None,
+                round=session.round,
+            )
+
+        decision = decide(session, offer, self.persona, now=self.now_fn())
+        agent_message = render_message(self.persona, decision.message_key, decision.agent_ask)
+        return OutgoingMessage(
+            outcome=decision.outcome.value,
+            agent_message=agent_message,
+            current_ask=decision.agent_ask,
+            round=decision.round,
+        )

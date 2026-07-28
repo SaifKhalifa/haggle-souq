@@ -1,0 +1,18 @@
+{
+  "id": "the-fair-broker",
+  "name": "The Fair Broker",
+  "floor_price": 300.0,
+  "list_price": 420.0,
+  "stubbornness": 0.45,
+  "max_rounds": 5,
+  "accept_tolerance": 0.03,
+  "closing_softening": {
+    "enabled": false
+  },
+  "flavor_templates": {
+    "counter": "A fair counter: {ask}.",
+    "accept": "Agreed, {price}. A fair trade for both of us.",
+    "reject_below_floor": "That's below a fair price for this piece.",
+    "walk_away": "We couldn't find fair middle ground today."
+  }
+}
