@@ -69,11 +69,12 @@ OPENED --------> BUYER_OFFER --------> AGENT_EVALUATING --+--> ACCEPTED
 ```
 gap = list_price - floor_price
 stubbornness_exponent(s) = 1 + 3 * s        # s∈[0,1] -> exponent∈[1,4]
-concession(round) = 1 - (1 - round / max_rounds) ** stubbornness_exponent(stubbornness)
+progress = round / max_rounds
+concession(round) = progress ** stubbornness_exponent(stubbornness)
 base_ask(round) = list_price - gap * concession(round)
 ```
 
-`base_ask(0) == list_price`. `base_ask(max_rounds) == floor_price` exactly (concession(max_rounds) == 1). The curve is monotonically non-increasing in `round` for any `stubbornness ∈ [0,1]`.
+`base_ask(0) == list_price`. `base_ask(max_rounds) == floor_price` exactly (concession(max_rounds) == 1, regardless of exponent, since `progress == 1`). The curve is monotonically non-increasing in `round` for any `stubbornness ∈ [0,1]`. A higher exponent (more stubborn) keeps `concession` small until `progress` nears 1, so the ask holds firm for most of the round budget and only drops sharply at the end; a lower exponent (more generous) concedes quickly from round 1.
 
 ### Closing-time softening
 
@@ -88,30 +89,36 @@ Outside the softening window, `ask(round) == base_ask(round)`.
 
 ### Decision rule (per round, given `buyer_offer` and current `round`)
 
-1. `buyer_offer < floor_price` → `REJECTED` (agent never sells below floor). Round does not increment; buyer may re-offer within the same round budget, per UI.
-2. `buyer_offer >= ask(round) * (1 - accept_tolerance)` → `ACCEPTED` at `buyer_offer`.
-3. Otherwise → `COUNTERED`, new ask is `ask(round + 1)`, `round += 1`.
-4. If step 3 would push `round > max_rounds` → `WALKED_AWAY` instead of `COUNTERED`. Final flavor line depends on persona (`flavor_templates.walk_away`).
+An offer is **sufficient** if `buyer_offer >= floor_price` AND `buyer_offer >= ask(round) * (1 - accept_tolerance)`. The floor check is always evaluated first and is absolute — no tolerance ever allows a sale below `floor_price`, even once `ask(round)` has converged to it (see edge case below).
+
+1. Sufficient → `ACCEPTED` at `buyer_offer`.
+2. Not sufficient → this turn consumes round budget regardless of *why* it was insufficient (below floor, or just short of the ask): `next_round = round + 1`.
+   - If `next_round > max_rounds` → `WALKED_AWAY`. Final flavor line depends on persona (`flavor_templates.walk_away`).
+   - Else if `buyer_offer < floor_price` → `REJECTED`, new ask is `ask(next_round)`, `round = next_round`. Session is not over; buyer may re-offer against the new ask.
+   - Else → `COUNTERED`, new ask is `ask(next_round)`, `round = next_round`.
+
+This design was corrected during implementation: an earlier draft left `round` unchanged on a below-floor offer, which — combined with `ask(max_rounds) == floor_price` exactly — made `WALKED_AWAY` mathematically unreachable (any offer that ever cleared the floor would always eventually be accepted once the ask fully conceded). Charging round budget uniformly to every non-accepted turn fixes this: `WALKED_AWAY` is now reached exactly when a buyer never once offers at least `floor_price` within the round budget. A buyer who stays above the floor but far from the ask is never walked away — they are eventually accepted once `ask` fully concedes to `floor_price`, which is the intended, realistic behavior (the agent doesn't give up on someone willing to meet its minimum).
 
 ### Edge cases
 
-- `buyer_offer >= list_price` on round 0 → immediate `ACCEPTED` (falls out naturally from rule 2, since `ask(0) == list_price`).
-- `buyer_offer == floor_price` exactly → accepted, not rejected (rule 1 is a strict `<`).
-- `max_rounds == 0` → any offer below `list_price * (1 - accept_tolerance)` walks away immediately; used for a "take it or leave it" persona if ever needed, though not part of the initial 4 shops.
+- `buyer_offer >= list_price` on round 0 → immediate `ACCEPTED` (falls out naturally, since `ask(0) == list_price`).
+- `buyer_offer == floor_price` exactly → accepted, not rejected (the floor check is a strict `<`).
+- Once `ask(round)` has converged to `floor_price` (at `round == max_rounds`), any offer `>= floor_price` is always sufficient, since `ask * (1 - accept_tolerance) <= floor_price <= buyer_offer` — this is intentional, not a gap: full concession means the agent takes any offer at or above its minimum.
+- `max_rounds == 0` → any offer below `floor_price` walks away immediately (a "take it or leave it" persona, not part of the initial 4 shops but supported by the model).
 - Negative or non-numeric `buyer_offer` is a validation error at the transport boundary (Spec 003/004), not something `engine.decide()` handles — it must never receive a malformed offer.
 
 ## Acceptance criteria (test scenarios)
 
 For each of the 4 shop personas (see Spec 002 for concrete values):
 
-1. An offer below `floor_price` is always `REJECTED`, at every round.
+1. An offer below `floor_price`, repeated every round, is always `REJECTED` until the round budget is exhausted, then becomes `WALKED_AWAY` — never `ACCEPTED`.
 2. An offer at or above `list_price` on round 0 is always `ACCEPTED`.
 3. `ask(round)` is non-increasing as `round` increases, for a fixed persona.
 4. `ask(max_rounds)` equals `floor_price` (within floating-point tolerance).
 5. A "stubborn" persona (`stubbornness` near 1) concedes less per round than a "generous" persona (`stubbornness` near 0), for the same `round` and price range.
 6. A "softens-near-closing" persona's `ask(round)` at a fixed round is lower when evaluated inside its softening window than outside it.
 7. Feeding a monotonically increasing sequence of buyer offers across successive rounds eventually reaches `ACCEPTED` before `max_rounds` is exhausted, for a reasonable offer trajectory.
-8. Feeding a sequence of buyer offers that never approaches the ask reaches `WALKED_AWAY` exactly at `max_rounds`, never earlier or later.
+8. Feeding a sequence of buyer offers that stay below `floor_price` for every round reaches `WALKED_AWAY` exactly when the round budget is exhausted (the `(max_rounds + 1)`-th such offer), never earlier or later.
 
 ## Open questions
 
