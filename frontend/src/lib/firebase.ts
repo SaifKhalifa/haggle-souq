@@ -12,6 +12,6 @@ const firebaseConfig = {
 
 export const firebaseConfigured = Boolean(firebaseConfig.apiKey && firebaseConfig.projectId);
 
-const app = firebaseConfigured ? initializeApp(firebaseConfig) : null;
+export const firebaseApp = firebaseConfigured ? initializeApp(firebaseConfig) : null;
 
-export const auth = app ? getAuth(app) : null;
+export const auth = firebaseApp ? getAuth(firebaseApp) : null;

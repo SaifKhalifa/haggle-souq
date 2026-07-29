@@ -1,16 +1,15 @@
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import shopsData from "../data/shops.json";
-import type { Listing, Shop } from "../data/types";
+import type { Listing } from "../../../data/types";
 import { ListingCard } from "../components/ListingCard";
 import { NegotiationChat } from "../components/NegotiationChat";
-import { ACCENT_CLASSES } from "../lib/accent";
-
-const shops = shopsData.shops as Shop[];
+import { ACCENT_CLASSES } from "../../../lib/accent";
+import { useShops } from "../../../lib/shops";
 
 export function ShopDetail() {
   const { shopId } = useParams<{ shopId: string }>();
   const [activeListing, setActiveListing] = useState<Listing | null>(null);
+  const shops = useShops();
   const shop = shops.find((s) => s.id === shopId);
 
   if (!shop) {

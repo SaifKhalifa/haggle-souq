@@ -1,0 +1,18 @@
+<svg width="800" height="600" viewBox="0 0 800 600" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#7a3b69"/>
+      <stop offset="100%" stop-color="#602e52"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#g)"/>
+  <g transform="translate(400,260)" fill="#ffffff" fill-opacity="0.9">
+    <path d="M-20 -140 h40 v30 h-40 z"/>
+    <path d="M-70 -110 Q0 -140 70 -110 L70 100 Q0 130 -70 100 Z" fill-opacity="0.85"/>
+    <ellipse cx="0" cy="-5" rx="45" ry="60" fill="#7a3b69" fill-opacity="0.35"/>
+    <path d="M-15 140 h30 l10 30 h-50 z"/>
+  </g>
+  <rect x="0" y="500" width="800" height="100" fill="#000000" fill-opacity="0.28"/>
+  <text x="400" y="562" font-family="system-ui, sans-serif" font-size="32" font-weight="600"
+        fill="#ffffff" text-anchor="middle">Brass Filigree Lantern</text>
+</svg>

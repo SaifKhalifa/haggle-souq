@@ -1,5 +1,5 @@
-import type { Listing, ShopAccent } from "../data/types";
-import { ACCENT_CLASSES } from "../lib/accent";
+import type { Listing, ShopAccent } from "../../../data/types";
+import { ACCENT_CLASSES } from "../../../lib/accent";
 
 interface ListingCardProps {
   listing: Listing;
