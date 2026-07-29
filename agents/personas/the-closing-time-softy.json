@@ -16,6 +16,7 @@
     "counter": "How about {ask}?",
     "accept": "Sold, {price}! Perfect timing.",
     "reject_below_floor": "Not quite there yet, friend.",
-    "walk_away": "Maybe next time, friend."
+    "walk_away": "Maybe next time, friend.",
+    "clarify": "Just give me a figure and we'll talk."
   }
 }

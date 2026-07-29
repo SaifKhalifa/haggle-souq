@@ -13,6 +13,7 @@
     "counter": "For you, my friend, {ask}!",
     "accept": "Deal! {price}, and may it bring you joy.",
     "reject_below_floor": "Ah, even I have limits, habibi. A little more?",
-    "walk_away": "I wish I could, but I'd be losing money at that price."
+    "walk_away": "I wish I could, but I'd be losing money at that price.",
+    "clarify": "Tell me a number, habibi, any number!"
   }
 }

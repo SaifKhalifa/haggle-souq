@@ -13,6 +13,8 @@ Goals:
 - Implementing the actual ASI:One NLU call in this pass (no API key exists yet) — this spec defines the adapter contract; `docs/agentverse-setup.md` covers the manual account/deployment steps the user completes later.
 - Multi-agent-to-agent negotiation (buyer is always a human via the frontend, not another agent).
 
+> **Update**: The offer-extraction non-goal above has since been implemented (`agents/asi1_offer_extractor.py`) and extended further than this spec originally scoped: `agents/asi1_response_renderer.py` now generates the shop's *reply* via ASI:One too — natural, in-character, and in whichever language the buyer wrote in (Arabic, English, or a mix) — fully replacing `flavor_templates` string-formatting on the Agentverse-deployed path (see `ResponseRenderer` in `agents/response_rendering.py`). `agents/local_bridge.py` (dev-only, never deployed) keeps the deterministic `TemplateResponseRenderer` as its default so local development and this repo's test suite stay network-free, mirroring how `RegexOfferExtractor` already worked.
+
 ## Data model / interfaces
 
 ### Transport-agnostic message contract (implemented in `agents/shop_agent.py`)

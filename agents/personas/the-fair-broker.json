@@ -13,6 +13,7 @@
     "counter": "A fair counter: {ask}.",
     "accept": "Agreed, {price}. A fair trade for both of us.",
     "reject_below_floor": "That's below a fair price for this piece.",
-    "walk_away": "We couldn't find fair middle ground today."
+    "walk_away": "We couldn't find fair middle ground today.",
+    "clarify": "Name a price and let's be quick about it."
   }
 }

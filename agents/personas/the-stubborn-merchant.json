@@ -13,6 +13,7 @@
     "counter": "I can do {ask}, but not a dinar less than that.",
     "accept": "Fine. {price}. You drive a hard bargain.",
     "reject_below_floor": "That's an insult to good electronics. Try again.",
-    "walk_away": "We're done here. Come back when you're serious."
+    "walk_away": "We're done here. Come back when you're serious.",
+    "clarify": "Numbers, not stories. What's your price?"
   }
 }

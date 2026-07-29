@@ -6,12 +6,25 @@ The negotiation agents are fully built and tested (`agents/negotiation_core`, `a
 
 | Already built (code) | This guide (manual) |
 |---|---|
-| `agents/asi1_offer_extractor.py` — calls ASI:One's API, needs `ASI1_API_KEY` | Create an ASI:One account and get that key |
+| `agents/asi1_offer_extractor.py` — reads the buyer's numeric offer via ASI:One, needs `ASI1_API_KEY` | Create an ASI:One account and get that key |
+| `agents/asi1_response_renderer.py` — writes the shop's reply via ASI:One: natural, in-character, and in whichever language the buyer wrote in (Arabic, English, or a mix) — replaces the canned `flavor_templates` string-formatting entirely for this path | Same `ASI1_API_KEY` covers this too |
 | `agents/chat_protocol_adapter.py` — speaks Agent Chat Protocol | Register each agent on Agentverse so it's reachable at all |
-| `agents/agentverse_runner.py` — runs one shop agent wired for both of the above | Actually run the four processes (see below) |
+| `agents/agentverse_runner.py` — runs one shop agent wired for all of the above | Actually run the four processes (see below) |
 | `frontend/src/lib/negotiation/agentverseTransport.ts` — calls a live agent from the browser | Get real agent addresses/endpoint and configure the frontend's env vars |
 
-Everything in the left column has been verified against mocks (`agents/tests/test_asi1_offer_extractor.py`, `agents/tests/test_chat_protocol_adapter.py`) but never against the real services, since no account existed while building it. Treat your first run as the actual smoke test.
+Everything in the left column has been verified against mocks (`agents/tests/test_asi1_offer_extractor.py`, `agents/tests/test_asi1_response_renderer.py`, `agents/tests/test_chat_protocol_adapter.py`) but never against the real services, since no account existed while building it. Treat your first run as the actual smoke test.
+
+**Note on `agents/local_bridge.py` (local dev)**: it uses the deterministic `TemplateResponseRenderer` (canned `flavor_templates`, English only) *by default* — natural, bilingual replies aren't automatic here, so this repo's test suite and local development stay network-free without needing any account. To actually try the bilingual, natural-sounding replies locally — no Agentverse account needed for this part, only ASI:One — set two env vars before starting the bridge:
+
+```bash
+export ASI1_API_KEY=your-asi-one-key
+export RESPONSE_RENDERER=asi1   # optional: OFFER_EXTRACTOR=asi1 too, if you want Arabic offers
+                                 # like "اعطيك ٢٠٠" to parse correctly (the default regex
+                                 # extractor only recognizes Western digits: 200, $200, etc.)
+uvicorn local_bridge:app --reload --port 8000
+```
+
+Then talk to any shop in Arabic through the normal frontend chat — replies should now come back in Arabic (or whatever language you wrote in), in that shop's voice. Without `RESPONSE_RENDERER=asi1` set, every reply stays in English regardless of what language you write in — that's expected, not a bug, since the default renderer never calls an LLM at all.
 
 ## 1. Create an ASI:One account and API key
 
@@ -48,7 +61,7 @@ For anything beyond local testing, these four processes need to actually stay ru
 
 ## 4. Smoke-test one agent before wiring the frontend
 
-Agentverse's dashboard lets you message a connected agent directly. Send a plain-text offer (e.g. "I'll give you 700 for it" to `the-stubborn-merchant`, whose floor is 650) and confirm you get back an in-character reply. This exercises the full path this guide built toward: ASI:One extracts the number → `negotiation_core.decide()` evaluates it → `chat_protocol_adapter.py` wraps the reply → Agentverse delivers it back.
+Agentverse's dashboard lets you message a connected agent directly. Send a plain-text offer (e.g. "I'll give you 700 for it" to `the-stubborn-merchant`, whose floor is 650) and confirm you get back an in-character reply. This exercises the full path this guide built toward: ASI:One extracts the number → `negotiation_core.decide()` evaluates it → ASI:One phrases the reply (in the same language you wrote in — try the same message in Arabic) → `chat_protocol_adapter.py` wraps it → Agentverse delivers it back.
 
 If this doesn't work, check first: is `ASI1_API_KEY` actually set in the environment the agent process is running in (not just your shell), and does the Agentverse dashboard show the agent as connected (not just started)?
 

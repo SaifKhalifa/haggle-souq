@@ -7,6 +7,7 @@ Never deployed; run locally with `uvicorn local_bridge:app --reload --port 8000`
 
 from __future__ import annotations
 
+import os
 import uuid
 from typing import Dict, Optional
 
@@ -14,8 +15,12 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
+from asi1_offer_extractor import Asi1OfferExtractor
+from asi1_response_renderer import Asi1ResponseRenderer
 from bureau_runner import load_personas
 from negotiation_core import effective_ask
+from offer_extraction import OfferExtractor, RegexOfferExtractor
+from response_rendering import ResponseRenderer, TemplateResponseRenderer
 from shop_agent import IncomingMessage, ShopAgent, round_price
 
 app = FastAPI(title="Haggle Souq Local Negotiation Bridge")
@@ -27,9 +32,30 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+# Dev-only opt-in switches (mirrors the split already used everywhere else in
+# this codebase: RegexOfferExtractor/TemplateResponseRenderer are free and
+# network-free, the ASI:One-backed ones are what's actually deployed to
+# Agentverse). Off by default so this bridge and the test suite stay hermetic;
+# set RESPONSE_RENDERER=asi1 (with ASI1_API_KEY) to try natural, bilingual
+# replies locally before going anywhere near Agentverse/hosting.
+_OFFER_EXTRACTOR_MODE = os.getenv("OFFER_EXTRACTOR", "regex")
+_RESPONSE_RENDERER_MODE = os.getenv("RESPONSE_RENDERER", "template")
+
+
+def _build_extractor() -> OfferExtractor:
+    return Asi1OfferExtractor() if _OFFER_EXTRACTOR_MODE == "asi1" else RegexOfferExtractor()
+
+
+def _build_renderer() -> ResponseRenderer:
+    return Asi1ResponseRenderer() if _RESPONSE_RENDERER_MODE == "asi1" else TemplateResponseRenderer()
+
+
 # One ShopAgent per shop_id, built once at startup — sessions live in
 # ShopAgent.sessions, keyed by session_id, for the lifetime of this process.
-shop_agents: Dict[str, ShopAgent] = {persona.id: ShopAgent(persona) for persona in load_personas()}
+shop_agents: Dict[str, ShopAgent] = {
+    persona.id: ShopAgent(persona, extractor=_build_extractor(), renderer=_build_renderer())
+    for persona in load_personas()
+}
 
 
 class StartSessionResponse(BaseModel):

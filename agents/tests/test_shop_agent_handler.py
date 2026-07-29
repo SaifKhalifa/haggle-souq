@@ -47,6 +47,17 @@ def test_unparseable_offer_asks_for_clarification(persona):
     assert agent.sessions["s1"].round == 0
 
 
+def test_clarify_message_is_in_the_persona_s_own_voice(persona):
+    # The clarify reply used to be a single hardcoded English line for every
+    # shop; it now goes through the same renderer as every other outcome, so
+    # each persona's own "clarify" flavor line is used instead (bilingual-
+    # natural-replies work: Asi1ResponseRenderer is the production renderer
+    # that replaces this template entirely once deployed to Agentverse).
+    agent = _agent(persona)
+    reply = _send(agent, "s1", "how about a fair price")
+    assert reply.agent_message == persona.flavor_templates["clarify"]
+
+
 def test_shop_holds_floor_price(persona):
     agent = _agent(persona)
     reply = _send(agent, "s1", str(persona.floor_price - 1))
