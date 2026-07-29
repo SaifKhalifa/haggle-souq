@@ -11,9 +11,11 @@ Goals:
 
 ## Non-goals
 
-- No Firestore, no Realtime Database. Product/listing/persona data is not stored in Firebase at all.
+- No Realtime Database.
 - No persistent negotiation/order history (explicitly out of scope for the MVP).
-- No real seller onboarding or seller-side image upload flow — shop imagery is seeded once, manually, by the project owner.
+- No real seller *authentication* beyond anonymous auth, and no editing/deleting another visitor's store.
+
+> **Update (spec 005)**: The "no Firestore" and "no seller-uploaded imagery" non-goals above have been deliberately reopened by [`specs/005-mui-storefront-creation`](../005-mui-storefront-creation/spec.md), which adds a `shops` Firestore collection and a `/user-shops/**` Storage path so any visitor can publish a new store. Pre-seeded shops (this spec's original scope) are unaffected and still work exactly as described below — the static-JSON model here remains their source of truth. See spec 005's `research.md` for why a live database became necessary and how it coexists with this spec's original constraints.
 
 ## Data model
 

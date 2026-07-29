@@ -1,25 +1,17 @@
-import { Route, Routes } from "react-router-dom";
-import { NavBar } from "./components/NavBar";
-import { Footer } from "./components/Footer";
-import { Landing } from "./pages/Landing";
-import { Browse } from "./pages/Browse";
-import { ShopDetail } from "./pages/ShopDetail";
-import { NotFound } from "./pages/NotFound";
+import { DesignModeProvider, useDesignMode } from "./lib/designMode";
+import { ClassicApp } from "./design/classic/ClassicApp";
+import { MaterialApp } from "./design/material/MaterialApp";
+
+function AppShell() {
+  const { mode } = useDesignMode();
+  return mode === "material" ? <MaterialApp /> : <ClassicApp />;
+}
 
 function App() {
   return (
-    <div className="flex min-h-screen flex-col">
-      <NavBar />
-      <main className="flex-1">
-        <Routes>
-          <Route path="/" element={<Landing />} />
-          <Route path="/shops" element={<Browse />} />
-          <Route path="/shops/:shopId" element={<ShopDetail />} />
-          <Route path="*" element={<NotFound />} />
-        </Routes>
-      </main>
-      <Footer />
-    </div>
+    <DesignModeProvider>
+      <AppShell />
+    </DesignModeProvider>
   );
 }
 

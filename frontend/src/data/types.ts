@@ -16,4 +16,8 @@ export interface Shop {
   accent: ShopAccent;
   personalityBlurb: string;
   listings: Listing[];
+  /** Where this shop came from — internal routing only, never shown in the UI (spec 005 FR-008). */
+  origin?: "static" | "firestore";
+  /** Anonymous auth uid of the creator; present only for Firestore-backed shops. */
+  createdByUid?: string;
 }
