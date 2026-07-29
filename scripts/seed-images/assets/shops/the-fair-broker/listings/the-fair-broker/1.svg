@@ -1,0 +1,19 @@
+<svg width="800" height="600" viewBox="0 0 800 600" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1f6f6b"/>
+      <stop offset="100%" stop-color="#185855"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#g)"/>
+  <g transform="translate(400,260)" fill="none" stroke="#ffffff" stroke-width="8" stroke-opacity="0.9">
+    <ellipse cx="0" cy="60" rx="110" ry="80" fill="#ffffff" fill-opacity="0.15"/>
+    <rect x="-14" y="-140" width="28" height="130" rx="8" fill="#ffffff" fill-opacity="0.85" stroke="none"/>
+    <line x1="-15" y1="-10" x2="-15" y2="120"/>
+    <line x1="0" y1="-10" x2="0" y2="120"/>
+    <line x1="15" y1="-10" x2="15" y2="120"/>
+  </g>
+  <rect x="0" y="500" width="800" height="100" fill="#000000" fill-opacity="0.28"/>
+  <text x="400" y="562" font-family="system-ui, sans-serif" font-size="30" font-weight="600"
+        fill="#ffffff" text-anchor="middle">Handcrafted Oud (Stringed Instrument)</text>
+</svg>
