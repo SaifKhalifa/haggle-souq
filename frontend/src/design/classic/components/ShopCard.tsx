@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
-import type { Shop } from "../data/types";
-import { ACCENT_CLASSES } from "../lib/accent";
+import type { Shop } from "../../../data/types";
+import { ACCENT_CLASSES } from "../../../lib/accent";
 
 export function ShopCard({ shop }: { shop: Shop }) {
   const accent = ACCENT_CLASSES[shop.accent];

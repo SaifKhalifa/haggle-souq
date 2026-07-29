@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from "react";
-import type { Listing, Shop } from "../data/types";
-import { ACCENT_CLASSES } from "../lib/accent";
-import { getBuyerId } from "../lib/buyerId";
-import { LocalBridgeTransport } from "../lib/negotiation/localBridgeTransport";
-import type { NegotiationOutcome } from "../lib/negotiation/transport";
+import type { Listing, Shop } from "../../../data/types";
+import { ACCENT_CLASSES } from "../../../lib/accent";
+import { getBuyerId } from "../../../lib/buyerId";
+import { LocalBridgeTransport } from "../../../lib/negotiation/localBridgeTransport";
+import type { NegotiationOutcome } from "../../../lib/negotiation/transport";
 
 interface ChatMessage {
   id: string;

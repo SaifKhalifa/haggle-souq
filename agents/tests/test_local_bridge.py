@@ -92,3 +92,60 @@ def test_buyer_id_is_threaded_through_to_the_session(persona):
     assert response.status_code == 200
     shop_agent = local_bridge.shop_agents[persona.id]
     assert shop_agent.sessions[session_id].buyer_id == "test-buyer-42"
+
+
+def _fake_shop_document(persona_id: str, name: str, list_price: float) -> dict:
+    return {"personaId": persona_id, "name": name, "listings": [{"listPrice": list_price}]}
+
+
+def test_dynamic_shop_negotiates_at_its_own_price(monkeypatch):
+    """A visitor-created shop (spec 005) isn't in the static persona files at all —
+    the bridge must fetch it from Firestore and derive a persona for it on the fly."""
+    monkeypatch.setattr(
+        local_bridge,
+        "_fetch_shop_document",
+        lambda shop_id: _fake_shop_document("the-fair-broker", "A New Stall", 100.0),
+    )
+
+    started = _start("dynamic-shop-1")
+    assert started["openingAsk"] == 100.0
+    assert "A New Stall" in started["greeting"]
+
+    template = _PERSONAS_BY_ID["the-fair-broker"]
+    expected_floor = 100.0 * (template.floor_price / template.list_price)
+
+    lowball = _offer("dynamic-shop-1", started["sessionId"], str(expected_floor - 1))
+    assert lowball["outcome"] == "REJECTED"
+
+
+def test_dynamic_shop_agent_is_cached_after_first_lookup(monkeypatch):
+    calls = []
+
+    def fake_fetch(shop_id: str):
+        calls.append(shop_id)
+        return _fake_shop_document("the-generous-trader", "Cached Stall", 50.0)
+
+    monkeypatch.setattr(local_bridge, "_fetch_shop_document", fake_fetch)
+
+    _start("dynamic-shop-2")
+    _start("dynamic-shop-2")
+
+    assert calls == ["dynamic-shop-2"]
+
+
+def test_dynamic_shop_missing_from_firestore_still_404s(monkeypatch):
+    monkeypatch.setattr(local_bridge, "_fetch_shop_document", lambda shop_id: None)
+
+    response = client.post("/shops/no-such-dynamic-shop/sessions")
+    assert response.status_code == 404
+
+
+def test_dynamic_shop_with_unknown_persona_id_404s(monkeypatch):
+    monkeypatch.setattr(
+        local_bridge,
+        "_fetch_shop_document",
+        lambda shop_id: _fake_shop_document("not-a-real-mentality", "Bad Stall", 50.0),
+    )
+
+    response = client.post("/shops/dynamic-shop-bad-persona/sessions")
+    assert response.status_code == 404
