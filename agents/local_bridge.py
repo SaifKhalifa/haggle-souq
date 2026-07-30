@@ -28,9 +28,19 @@ from shop_agent import IncomingMessage, ShopAgent, round_price
 
 app = FastAPI(title="Haggle Souq Local Negotiation Bridge")
 
+# Comma-separated list of allowed browser origins. Defaults to the Vite dev
+# server only; production sets CORS_ALLOWED_ORIGINS to the deployed frontend's
+# origin(s) (e.g. https://haggle-souq.web.app) when running this bridge
+# publicly instead of on localhost (see docs/oracle-hosting.md).
+_CORS_ALLOWED_ORIGINS = [
+    origin.strip()
+    for origin in os.getenv("CORS_ALLOWED_ORIGINS", "http://localhost:5173").split(",")
+    if origin.strip()
+]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173"],
+    allow_origins=_CORS_ALLOWED_ORIGINS,
     allow_methods=["*"],
     allow_headers=["*"],
 )
