@@ -21,6 +21,18 @@ from bureau_runner import load_personas
 from chat_protocol_adapter import register_chat_protocol
 from shop_agent import ShopAgent
 
+# Each shop agent gets its own local port so all 4 can run as separate
+# processes on the same host (e.g. the systemd deployment in
+# scripts/deploy-oracle/) without colliding on the uagents/uvicorn default
+# of 8000. Only used for the local health/inspector server — Agentverse
+# reaches these agents over the mailbox, not this port directly.
+_PORT_BY_SHOP_ID = {
+    "the-stubborn-merchant": 8001,
+    "the-generous-trader": 8002,
+    "the-closing-time-softy": 8003,
+    "the-fair-broker": 8004,
+}
+
 
 def main() -> None:
     shop_id = os.environ.get("SHOP_ID")
@@ -36,6 +48,7 @@ def main() -> None:
         extractor=Asi1OfferExtractor(),
         renderer=Asi1ResponseRenderer(),
         mailbox=True,
+        port=_PORT_BY_SHOP_ID.get(shop_id, 8000),
     )
     register_chat_protocol(shop_agent)
 
