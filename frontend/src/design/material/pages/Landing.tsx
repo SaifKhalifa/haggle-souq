@@ -5,14 +5,21 @@ import StorefrontRoundedIcon from "@mui/icons-material/StorefrontRounded";
 import ForumRoundedIcon from "@mui/icons-material/ForumRounded";
 import HandshakeRoundedIcon from "@mui/icons-material/HandshakeRounded";
 import { motion, useReducedMotion } from "framer-motion";
+import type { ComponentType } from "react";
 import { Link as RouterLink } from "react-router-dom";
 import { useShops } from "../../../lib/shops";
 import { ShopCard } from "../components/ShopCard";
 import { ACCENT_HEX, GRADIENTS } from "../theme";
-import { fadeUp, revealOnScroll, staggerContainer } from "../motion";
+import { EASE_OUT, fadeUp, revealOnScroll, staggerContainer } from "../motion";
+import type { ShopAccent } from "../../../data/types";
 
 const MotionBox = motion.create(Box);
 const MotionTypography = motion.create(Typography);
+
+/** One accent per step so the "how it works" row reads as three distinct
+ * moments rather than one repeated card — cycles through the same accents
+ * used for shop cards so it still feels like one brand. */
+const STEP_ACCENTS: ShopAccent[] = ["rust", "gold", "teal"];
 
 const STEPS = [
   {
@@ -31,6 +38,128 @@ const STEPS = [
     body: "The shop counters, holds firm, or takes your offer — in character, in real time.",
   },
 ];
+
+interface StepCardProps {
+  icon: ComponentType<{ fontSize?: "small" | "medium" | "large" }>;
+  title: string;
+  body: string;
+  index: number;
+  accent: ShopAccent;
+  prefersReducedMotion: boolean;
+}
+
+/** A single "how it works" step — a bordered card with its icon badge
+ * floating half above the top edge, a huge translucent numeral watermarked
+ * behind the copy, and a slow idle bob on the badge so the row never sits
+ * perfectly still (skill: ui-ux-pro-max §7 — motion should read as alive,
+ * not just present-on-load). */
+function StepCard({ icon: Icon, title, body, index, accent, prefersReducedMotion }: StepCardProps) {
+  const colors = ACCENT_HEX[accent];
+
+  return (
+    <MotionBox
+      variants={fadeUp}
+      whileHover={prefersReducedMotion ? undefined : { y: -8 }}
+      transition={{ duration: 0.3, ease: EASE_OUT }}
+      sx={{ position: "relative", height: "100%" }}
+    >
+      <MotionBox
+        aria-hidden
+        animate={prefersReducedMotion ? undefined : { y: [0, -7, 0] }}
+        transition={{ duration: 3.2 + index * 0.4, repeat: Infinity, ease: "easeInOut" }}
+        sx={{
+          position: "absolute",
+          top: 0,
+          left: "50%",
+          transform: "translateX(-50%)",
+          zIndex: 2,
+          width: 64,
+          height: 64,
+          borderRadius: "50%",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          color: "#fff",
+          backgroundImage: `linear-gradient(135deg, ${colors.main}, ${colors.dark})`,
+          boxShadow: `0 12px 26px ${colors.main}55`,
+        }}
+      >
+        <Icon fontSize="medium" />
+      </MotionBox>
+
+      <Box
+        sx={{
+          height: "100%",
+          mt: 4,
+          pt: 6,
+          pb: 4,
+          px: 3.5,
+          textAlign: "center",
+          position: "relative",
+          overflow: "hidden",
+          border: "1px solid",
+          borderColor: "divider",
+          borderRadius: 5,
+          backgroundColor: "background.paper",
+          boxShadow: 3,
+          transition: "box-shadow 250ms ease",
+          "&:hover": { boxShadow: 8 },
+        }}
+      >
+        <Typography
+          aria-hidden
+          sx={{
+            position: "absolute",
+            top: -6,
+            right: 12,
+            fontFamily: '"Fraunces", "Georgia", serif',
+            fontWeight: 900,
+            fontSize: "5rem",
+            lineHeight: 1,
+            color: colors.main,
+            opacity: 0.1,
+            userSelect: "none",
+            pointerEvents: "none",
+          }}
+        >
+          {index + 1}
+        </Typography>
+
+        <Typography
+          variant="overline"
+          sx={{ position: "relative", color: colors.dark, fontWeight: 700, letterSpacing: "0.08em" }}
+        >
+          Step {index + 1}
+        </Typography>
+        <Typography variant="h4" component="h3" sx={{ position: "relative", mt: 0.5, fontSize: "1.25rem" }}>
+          {title}
+        </Typography>
+        <Typography color="text.secondary" sx={{ position: "relative", mt: 1.5 }}>
+          {body}
+        </Typography>
+      </Box>
+    </MotionBox>
+  );
+}
+
+/** Desktop-only connector between two step cards — hidden entirely (not just
+ * visually) on mobile so it never reserves a stray grid row. */
+function StepConnector() {
+  return (
+    <MotionBox
+      aria-hidden
+      variants={fadeUp}
+      sx={{
+        display: { xs: "none", sm: "flex" },
+        alignItems: "center",
+        justifyContent: "center",
+        color: "text.disabled",
+      }}
+    >
+      <ArrowForwardRoundedIcon sx={{ fontSize: 26 }} />
+    </MotionBox>
+  );
+}
 
 /** Slow-drifting blurred color fields behind the hero copy — decorative only,
  * so they're pure CSS (not framer-motion) and fully skipped under
@@ -227,43 +356,30 @@ export function Landing() {
         <Box component="section">
         <MotionBox
           {...revealOnScroll}
-          variants={staggerContainer(prefersReducedMotion ? 0 : 0.1)}
+          variants={staggerContainer(prefersReducedMotion ? 0 : 0.12)}
           sx={{
             display: "grid",
-            gap: 4,
-            gridTemplateColumns: { xs: "1fr", sm: "repeat(3, 1fr)" },
+            alignItems: "center",
+            gap: { xs: 7, sm: 2 },
+            gridTemplateColumns: { xs: "1fr", sm: "1fr auto 1fr auto 1fr" },
           }}
         >
-          {STEPS.map((step, i) => {
-            const Icon = step.icon;
-            return (
-              <MotionBox key={step.title} variants={fadeUp} sx={{ textAlign: { xs: "center", sm: "left" } }}>
-                <Box
-                  sx={{
-                    display: "inline-flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    width: 56,
-                    height: 56,
-                    borderRadius: "50%",
-                    backgroundImage: GRADIENTS.hero,
-                    color: "#fff",
-                    mb: 2,
-                  }}
-                >
-                  <Icon fontSize="medium" />
-                </Box>
-                <Typography variant="overline" sx={{ color: "primary.main", fontWeight: 700 }}>
-                  Step {i + 1}
-                </Typography>
-                <Typography variant="h4" component="h2" sx={{ mt: 0.5, fontSize: "1.25rem" }}>
-                  {step.title}
-                </Typography>
-                <Typography color="text.secondary" sx={{ mt: 1 }}>
-                  {step.body}
-                </Typography>
-              </MotionBox>
-            );
+          {STEPS.flatMap((step, i) => {
+            const nodes = [
+              <StepCard
+                key={step.title}
+                icon={step.icon}
+                title={step.title}
+                body={step.body}
+                index={i}
+                accent={STEP_ACCENTS[i % STEP_ACCENTS.length]}
+                prefersReducedMotion={Boolean(prefersReducedMotion)}
+              />,
+            ];
+            if (i < STEPS.length - 1) {
+              nodes.push(<StepConnector key={`${step.title}-connector`} />);
+            }
+            return nodes;
           })}
         </MotionBox>
         </Box>
