@@ -12,28 +12,48 @@ const FIELD_CLASSES =
 
 const LABEL_CLASSES = "block text-sm font-semibold";
 
+interface ListingDraft {
+  key: string;
+  title: string;
+  description: string;
+  listPrice: string;
+}
+
+function emptyListing(): ListingDraft {
+  return { key: crypto.randomUUID(), title: "", description: "", listPrice: "" };
+}
+
 export function CreateShop() {
   const navigate = useNavigate();
 
   const [name, setName] = useState("");
   const [tagline, setTagline] = useState("");
-  const [title, setTitle] = useState("");
-  const [description, setDescription] = useState("");
-  const [listPrice, setListPrice] = useState("");
+  const [listings, setListings] = useState<ListingDraft[]>([emptyListing()]);
   const [personaId, setPersonaId] = useState<PersonaId | "">("");
   const [imageFile, setImageFile] = useState<File | null>(null);
 
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
-  const priceValue = Number(listPrice.trim());
+  function updateListing(key: string, patch: Partial<ListingDraft>) {
+    setListings((current) => current.map((listing) => (listing.key === key ? { ...listing, ...patch } : listing)));
+  }
+
+  function addListing() {
+    setListings((current) => [...current, emptyListing()]);
+  }
+
+  function removeListing(key: string) {
+    setListings((current) => (current.length <= 1 ? current : current.filter((listing) => listing.key !== key)));
+  }
+
   const canSubmit =
     name.trim() !== "" &&
-    title.trim() !== "" &&
-    description.trim() !== "" &&
-    Number.isFinite(priceValue) &&
-    priceValue > 0 &&
-    personaId !== "";
+    personaId !== "" &&
+    listings.every((listing) => {
+      const price = Number(listing.listPrice.trim());
+      return listing.title.trim() !== "" && listing.description.trim() !== "" && Number.isFinite(price) && price > 0;
+    });
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
@@ -46,7 +66,7 @@ export function CreateShop() {
         name,
         tagline,
         personaId,
-        listings: [{ title, description, listPrice }],
+        listings: listings.map(({ title, description, listPrice }) => ({ title, description, listPrice })),
         imageFile,
       });
       navigate(`/shops/${shopId}`);
@@ -99,65 +119,97 @@ export function CreateShop() {
           </div>
         </section>
 
-        <section className="space-y-4">
-          <h2 className="font-display text-xl font-semibold">Your first listing</h2>
-
-          <div>
-            <label className={LABEL_CLASSES} htmlFor="listing-title">
-              Title
-            </label>
-            <input
-              id="listing-title"
-              className={FIELD_CLASSES}
-              value={title}
-              onChange={(event) => setTitle(event.target.value)}
-              placeholder="Handwoven Kilim Rug (6x9)"
-            />
+        <section className="space-y-6">
+          <div className="flex items-baseline justify-between">
+            <h2 className="font-display text-xl font-semibold">Your listings</h2>
+            <button
+              type="button"
+              onClick={addListing}
+              className="text-sm font-semibold text-souq-rust-600 hover:underline"
+            >
+              + Add another item
+            </button>
           </div>
 
-          <div>
-            <label className={LABEL_CLASSES} htmlFor="listing-description">
-              Description
-            </label>
-            <textarea
-              id="listing-description"
-              rows={3}
-              className={FIELD_CLASSES}
-              value={description}
-              onChange={(event) => setDescription(event.target.value)}
-              placeholder="A vibrant, hand-loomed wool kilim in warm reds and ochre."
-            />
-          </div>
+          {listings.map((listing, index) => (
+            <div
+              key={listing.key}
+              className="space-y-4 rounded-2xl border border-souq-sand-200 p-4 dark:border-souq-sand-900"
+            >
+              <div className="flex items-center justify-between">
+                <span className="text-sm font-semibold opacity-70">Item {index + 1}</span>
+                {listings.length > 1 && (
+                  <button
+                    type="button"
+                    onClick={() => removeListing(listing.key)}
+                    className="text-sm text-souq-rust-600 hover:underline"
+                  >
+                    Remove
+                  </button>
+                )}
+              </div>
 
-          <div>
-            <label className={LABEL_CLASSES} htmlFor="listing-price">
-              Asking price
-            </label>
-            <input
-              id="listing-price"
-              type="number"
-              min="1"
-              step="any"
-              inputMode="decimal"
-              className={FIELD_CLASSES}
-              value={listPrice}
-              onChange={(event) => setListPrice(event.target.value)}
-              placeholder="220"
-            />
-          </div>
+              <div>
+                <label className={LABEL_CLASSES} htmlFor={`listing-title-${listing.key}`}>
+                  Title
+                </label>
+                <input
+                  id={`listing-title-${listing.key}`}
+                  className={FIELD_CLASSES}
+                  value={listing.title}
+                  onChange={(event) => updateListing(listing.key, { title: event.target.value })}
+                  placeholder="Handwoven Kilim Rug (6x9)"
+                />
+              </div>
 
-          <div>
-            <label className={LABEL_CLASSES} htmlFor="listing-image">
-              Photo <span className="font-normal opacity-60">(optional)</span>
-            </label>
-            <input
-              id="listing-image"
-              type="file"
-              accept="image/*"
-              className={`${FIELD_CLASSES} file:mr-3 file:rounded-full file:border-0 file:bg-souq-sand-200 file:px-3 file:py-1 file:text-sm dark:file:bg-souq-sand-950`}
-              onChange={(event) => setImageFile(event.target.files?.[0] ?? null)}
-            />
-          </div>
+              <div>
+                <label className={LABEL_CLASSES} htmlFor={`listing-description-${listing.key}`}>
+                  Description
+                </label>
+                <textarea
+                  id={`listing-description-${listing.key}`}
+                  rows={3}
+                  className={FIELD_CLASSES}
+                  value={listing.description}
+                  onChange={(event) => updateListing(listing.key, { description: event.target.value })}
+                  placeholder="A vibrant, hand-loomed wool kilim in warm reds and ochre."
+                />
+              </div>
+
+              <div>
+                <label className={LABEL_CLASSES} htmlFor={`listing-price-${listing.key}`}>
+                  Asking price
+                </label>
+                <input
+                  id={`listing-price-${listing.key}`}
+                  type="number"
+                  min="1"
+                  step="any"
+                  inputMode="decimal"
+                  className={FIELD_CLASSES}
+                  value={listing.listPrice}
+                  onChange={(event) => updateListing(listing.key, { listPrice: event.target.value })}
+                  placeholder="220"
+                />
+              </div>
+
+              {index === 0 && (
+                <div>
+                  <label className={LABEL_CLASSES} htmlFor="listing-image">
+                    Photo <span className="font-normal opacity-60">(optional)</span>
+                  </label>
+                  <input
+                    id="listing-image"
+                    type="file"
+                    accept="image/*"
+                    className={`${FIELD_CLASSES} file:mr-3 file:rounded-full file:border-0 file:bg-souq-sand-200 file:px-3 file:py-1 file:text-sm dark:file:bg-souq-sand-950`}
+                    onChange={(event) => setImageFile(event.target.files?.[0] ?? null)}
+                  />
+                  <p className="mt-1 text-xs opacity-60">Only the first item can have a photo for now.</p>
+                </div>
+              )}
+            </div>
+          ))}
         </section>
 
         <section className="space-y-4">

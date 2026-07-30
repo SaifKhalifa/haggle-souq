@@ -20,28 +20,48 @@ import {
 } from "../../../lib/createShop";
 import { ACCENT_HEX } from "../theme";
 
+interface ListingDraft {
+  key: string;
+  title: string;
+  description: string;
+  listPrice: string;
+}
+
+function emptyListing(): ListingDraft {
+  return { key: crypto.randomUUID(), title: "", description: "", listPrice: "" };
+}
+
 export function CreateShop() {
   const navigate = useNavigate();
 
   const [name, setName] = useState("");
   const [tagline, setTagline] = useState("");
-  const [title, setTitle] = useState("");
-  const [description, setDescription] = useState("");
-  const [listPrice, setListPrice] = useState("");
+  const [listings, setListings] = useState<ListingDraft[]>([emptyListing()]);
   const [personaId, setPersonaId] = useState<PersonaId | "">("");
   const [imageFile, setImageFile] = useState<File | null>(null);
 
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
-  const priceValue = Number(listPrice.trim());
+  function updateListing(key: string, patch: Partial<ListingDraft>) {
+    setListings((current) => current.map((listing) => (listing.key === key ? { ...listing, ...patch } : listing)));
+  }
+
+  function addListing() {
+    setListings((current) => [...current, emptyListing()]);
+  }
+
+  function removeListing(key: string) {
+    setListings((current) => (current.length <= 1 ? current : current.filter((listing) => listing.key !== key)));
+  }
+
   const canSubmit =
     name.trim() !== "" &&
-    title.trim() !== "" &&
-    description.trim() !== "" &&
-    Number.isFinite(priceValue) &&
-    priceValue > 0 &&
-    personaId !== "";
+    personaId !== "" &&
+    listings.every((listing) => {
+      const price = Number(listing.listPrice.trim());
+      return listing.title.trim() !== "" && listing.description.trim() !== "" && Number.isFinite(price) && price > 0;
+    });
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
@@ -54,7 +74,7 @@ export function CreateShop() {
         name,
         tagline,
         personaId,
-        listings: [{ title, description, listPrice }],
+        listings: listings.map(({ title, description, listPrice }) => ({ title, description, listPrice })),
         imageFile,
       });
       navigate(`/shops/${shopId}`);
@@ -101,47 +121,78 @@ export function CreateShop() {
             />
           </Stack>
 
-          <Stack spacing={2}>
-            <Typography variant="h6" component="h2">
-              Your first listing
-            </Typography>
-            <TextField
-              label="Title"
-              required
-              fullWidth
-              value={title}
-              onChange={(event) => setTitle(event.target.value)}
-              placeholder="Handwoven Kilim Rug (6x9)"
-            />
-            <TextField
-              label="Description"
-              required
-              fullWidth
-              multiline
-              minRows={3}
-              value={description}
-              onChange={(event) => setDescription(event.target.value)}
-              placeholder="A vibrant, hand-loomed wool kilim in warm reds and ochre."
-            />
-            <TextField
-              label="Asking price"
-              required
-              fullWidth
-              type="number"
-              value={listPrice}
-              onChange={(event) => setListPrice(event.target.value)}
-              slotProps={{ htmlInput: { min: 1, step: "any", inputMode: "decimal" } }}
-              placeholder="220"
-            />
-            <Button component="label" variant="outlined" sx={{ alignSelf: "flex-start" }}>
-              {imageFile ? `Photo: ${imageFile.name}` : "Add a photo (optional)"}
-              <input
-                type="file"
-                accept="image/*"
-                hidden
-                onChange={(event) => setImageFile(event.target.files?.[0] ?? null)}
-              />
-            </Button>
+          <Stack spacing={3}>
+            <Box sx={{ display: "flex", alignItems: "baseline", justifyContent: "space-between" }}>
+              <Typography variant="h6" component="h2">
+                Your listings
+              </Typography>
+              <Button size="small" onClick={addListing}>
+                + Add another item
+              </Button>
+            </Box>
+
+            {listings.map((listing, index) => (
+              <Card key={listing.key} variant="outlined" sx={{ p: 2 }}>
+                <Stack spacing={2}>
+                  <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+                    <Typography variant="body2" color="text.secondary" sx={{ fontWeight: 600 }}>
+                      Item {index + 1}
+                    </Typography>
+                    {listings.length > 1 && (
+                      <Button size="small" color="error" onClick={() => removeListing(listing.key)}>
+                        Remove
+                      </Button>
+                    )}
+                  </Box>
+
+                  <TextField
+                    label="Title"
+                    required
+                    fullWidth
+                    value={listing.title}
+                    onChange={(event) => updateListing(listing.key, { title: event.target.value })}
+                    placeholder="Handwoven Kilim Rug (6x9)"
+                  />
+                  <TextField
+                    label="Description"
+                    required
+                    fullWidth
+                    multiline
+                    minRows={3}
+                    value={listing.description}
+                    onChange={(event) => updateListing(listing.key, { description: event.target.value })}
+                    placeholder="A vibrant, hand-loomed wool kilim in warm reds and ochre."
+                  />
+                  <TextField
+                    label="Asking price"
+                    required
+                    fullWidth
+                    type="number"
+                    value={listing.listPrice}
+                    onChange={(event) => updateListing(listing.key, { listPrice: event.target.value })}
+                    slotProps={{ htmlInput: { min: 1, step: "any", inputMode: "decimal" } }}
+                    placeholder="220"
+                  />
+
+                  {index === 0 && (
+                    <Box>
+                      <Button component="label" variant="outlined" sx={{ alignSelf: "flex-start" }}>
+                        {imageFile ? `Photo: ${imageFile.name}` : "Add a photo (optional)"}
+                        <input
+                          type="file"
+                          accept="image/*"
+                          hidden
+                          onChange={(event) => setImageFile(event.target.files?.[0] ?? null)}
+                        />
+                      </Button>
+                      <Typography variant="caption" color="text.secondary" sx={{ display: "block", mt: 0.5 }}>
+                        Only the first item can have a photo for now.
+                      </Typography>
+                    </Box>
+                  )}
+                </Stack>
+              </Card>
+            ))}
           </Stack>
 
           <Stack spacing={2}>
