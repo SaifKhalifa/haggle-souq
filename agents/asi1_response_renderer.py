@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import os
+import re
 
 import httpx
 
@@ -14,14 +15,13 @@ _SYSTEM_PROMPT = (
     "example lines showing its voice for various situations, which situation is "
     "happening right now, and (if relevant) the exact price to mention. "
     "Rules:\n"
-    "1. Reply in the same language the buyer's message is written in — including "
-    "Arabic, English, or a natural mix of both if the buyer mixed languages. "
-    "Never ask what language to use, never mention language at all.\n"
+    "1. You will be told exactly which language to reply in — follow that "
+    "instruction exactly, regardless of what language anything else in this "
+    "prompt (including the example lines) is written in. Never ask what "
+    "language to use, never mention language at all.\n"
     "2. The example lines are always written in English, purely to show the "
     "shop's personality and tone (stubborn, warm, brisk, etc). They are not a "
-    "cue to reply in English — carry over the personality, not the language, "
-    "and write your reply in the buyer's language from rule 1 even when every "
-    "example below is in English.\n"
+    "cue to reply in English — carry over the personality, not the language.\n"
     "3. Match the shop's voice from the example lines, but write a fresh line — "
     "do not just copy an example verbatim.\n"
     "4. Keep it short: one or two sentences.\n"
@@ -33,6 +33,20 @@ _SYSTEM_PROMPT = (
     "7. Respond with ONLY the reply line itself — no labels, no quotation marks, "
     "no extra commentary."
 )
+
+
+_ARABIC_SCRIPT_RE = re.compile(r"[؀-ۿݐ-ݿ]")
+
+
+def _detect_reply_language(buyer_message: str) -> str:
+    """Best-effort language directive for the model (rule 1 of _SYSTEM_PROMPT).
+
+    Only distinguishes Arabic vs. English/other — good enough for this
+    project's two expected input languages, and far more reliable than
+    leaving language inference to the model, which was observed defaulting
+    to English even for clearly-Arabic buyer messages when the shop's
+    (always-English) flavor_templates examples were also in its context."""
+    return "Arabic" if _ARABIC_SCRIPT_RE.search(buyer_message) else "English"
 
 
 def _situation_description(message_key: str, formatted_ask: str | None) -> str:
@@ -54,10 +68,13 @@ def _build_user_message(
 ) -> str:
     formatted_ask = format_price(ask) if ask is not None else None
     examples = "\n".join(f"- ({key}) \"{line}\"" for key, line in persona.flavor_templates.items())
+    reply_language = _detect_reply_language(buyer_message)
     return (
         f"Shop: {persona.name}\n"
-        f"Example lines in this shop's voice:\n{examples}\n\n"
+        f"Example lines in this shop's voice (English, for tone only — see rule 2):\n{examples}\n\n"
         f"Buyer's message just now: \"{buyer_message}\"\n\n"
+        f"Reply language: {reply_language} — write your entire reply in {reply_language}, "
+        "per rule 1.\n\n"
         f"{_situation_description(message_key, formatted_ask)}"
     )
 
