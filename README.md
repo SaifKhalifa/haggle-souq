@@ -1,5 +1,9 @@
 # Haggle Souq
 
+![Haggle Souq landing page](docs/screenshots/hero.jpg)
+
+**[Live site](https://haggle-souq.web.app)** · **[Demo video](https://youtu.be/FrBI1m7zFxg)**
+
 A small online marketplace where every seller is represented by an autonomous negotiation agent instead of a fixed price tag.
 
 Open a chat with a shop, make an offer in plain language ("I'll give you 220 for the laptop"), and the shop's agent decides in real time whether to counter, hold firm, or accept — based on a floor price and negotiation personality configured for that shop.
