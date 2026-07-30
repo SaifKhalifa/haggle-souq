@@ -2,9 +2,14 @@ import { Box, Button, Container, Typography } from "@mui/material";
 import { Link as RouterLink } from "react-router-dom";
 import { useShops } from "../../../lib/shops";
 import { ShopCard } from "../components/ShopCard";
+import { fadeUp, revealOnScroll, staggerContainer } from "../motion";
+import { motion, useReducedMotion } from "framer-motion";
+
+const MotionBox = motion.create(Box);
 
 export function Browse() {
   const shops = useShops();
+  const prefersReducedMotion = useReducedMotion();
 
   return (
     <Container maxWidth="md" sx={{ py: 8 }}>
@@ -36,7 +41,9 @@ export function Browse() {
         </Button>
       </Box>
 
-      <Box
+      <MotionBox
+        {...revealOnScroll}
+        variants={staggerContainer(prefersReducedMotion ? 0 : 0.08)}
         sx={{
           mt: 5,
           display: "grid",
@@ -45,9 +52,11 @@ export function Browse() {
         }}
       >
         {shops.map((shop) => (
-          <ShopCard key={shop.id} shop={shop} />
+          <MotionBox key={shop.id} variants={fadeUp}>
+            <ShopCard shop={shop} />
+          </MotionBox>
         ))}
-      </Box>
+      </MotionBox>
     </Container>
   );
 }

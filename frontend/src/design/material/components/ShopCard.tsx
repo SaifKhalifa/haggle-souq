@@ -1,21 +1,25 @@
 import { Box, Card, CardActionArea, Typography } from "@mui/material";
+import { motion, useReducedMotion } from "framer-motion";
 import { Link as RouterLink } from "react-router-dom";
 import type { Shop } from "../../../data/types";
 import { ACCENT_HEX } from "../theme";
 
+const MotionCard = motion.create(Card);
+
 export function ShopCard({ shop }: { shop: Shop }) {
   const accent = ACCENT_HEX[shop.accent];
   const teaser = shop.listings[0];
+  const prefersReducedMotion = useReducedMotion();
 
   return (
-    <Card
+    <MotionCard
       variant="outlined"
+      whileHover={prefersReducedMotion ? undefined : { y: -6, boxShadow: "0 20px 46px rgba(133, 50, 27, 0.16)" }}
+      transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
       sx={{
         height: "100%",
         borderWidth: 2,
         borderColor: accent.main,
-        transition: "transform 150ms, box-shadow 150ms",
-        "&:hover": { transform: "translateY(-4px)", boxShadow: 6 },
       }}
     >
       <CardActionArea
@@ -42,6 +46,6 @@ export function ShopCard({ shop }: { shop: Shop }) {
           Visit shop &rarr;
         </Typography>
       </CardActionArea>
-    </Card>
+    </MotionCard>
   );
 }

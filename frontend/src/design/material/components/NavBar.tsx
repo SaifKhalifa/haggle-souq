@@ -1,13 +1,30 @@
+import { useEffect, useState } from "react";
 import { AppBar, Box, Button, Toolbar, Typography } from "@mui/material";
 import PaletteOutlinedIcon from "@mui/icons-material/PaletteOutlined";
+import { motion } from "framer-motion";
 import { Link as RouterLink } from "react-router-dom";
 import { useDesignMode } from "../../../lib/designMode";
 
+const MotionAppBar = motion.create(AppBar);
+
 export function NavBar() {
   const { setMode } = useDesignMode();
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    function onScroll() {
+      setScrolled(window.scrollY > 8);
+    }
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   return (
-    <AppBar
+    <MotionAppBar
+      initial={{ y: -64, opacity: 0 }}
+      animate={{ y: 0, opacity: 1 }}
+      transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
       position="sticky"
       color="inherit"
       elevation={0}
@@ -15,7 +32,9 @@ export function NavBar() {
         backdropFilter: "blur(8px)",
         backgroundColor: (theme) => `${theme.palette.background.default}e6`,
         borderBottom: 1,
-        borderColor: "divider",
+        borderColor: scrolled ? "divider" : "transparent",
+        boxShadow: scrolled ? 3 : "none",
+        transition: "box-shadow 200ms ease, border-color 200ms ease",
       }}
     >
       <Toolbar
@@ -60,6 +79,6 @@ export function NavBar() {
           </Button>
         </Box>
       </Toolbar>
-    </AppBar>
+    </MotionAppBar>
   );
 }
